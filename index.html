@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Airbnb-Style Apartments in Kampala | From UGX 100,000/Night</title>
-  <meta name="description" content="Fully furnished apartments in Ntinda, Kisaasi, Kiwatule and Kulambiro, Kampala, from UGX 100,000 per night. 15% off weekly and 30% off monthly stays. Book directly with local hosts on WhatsApp.">
+  <title>Airbnb Kampala: Christmas &amp; New Year Stays from UGX 100,000</title>
+  <meta name="description" content="Spending Christmas or New Year in Kampala? Furnished apartments in Ntinda, Kisaasi, Kiwatule and Kulambiro from UGX 100,000 per night. Book direct with local hosts on WhatsApp, no platform fees.">
   <link rel="canonical" href="https://kampalafurnishedapartments.com/">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="icon" type="image/png" href="/favicon.png">
@@ -13,8 +13,8 @@
   <meta name="google-site-verification" content="rLjEVKRM0qckd3z85iLLPBOh2bBnLd7H-qq3cSN0mAA" />
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Furnished Apartments Uganda">
-  <meta property="og:title" content="Airbnb-Style Apartments in Kampala | From UGX 100,000/Night">
-  <meta property="og:description" content="Fully furnished apartments in Ntinda, Kisaasi, Kiwatule and Kulambiro, Kampala, from UGX 100,000 per night. 15% off weekly and 30% off monthly stays. Book directly with local hosts on WhatsApp.">
+  <meta property="og:title" content="Airbnb Kampala: Christmas &amp; New Year Stays from UGX 100,000">
+  <meta property="og:description" content="Spending Christmas or New Year in Kampala? Furnished apartments in Ntinda, Kisaasi, Kiwatule and Kulambiro from UGX 100,000 per night. Book direct with local hosts on WhatsApp, no platform fees.">
   <meta property="og:url" content="https://kampalafurnishedapartments.com/">
   <meta property="og:image" content="https://kampalafurnishedapartments.com/images/hero.webp">
   <meta name="twitter:card" content="summary_large_image">
@@ -270,7 +270,61 @@ footer .small-links a{display:inline-block;margin:0 .6rem .4rem 0;opacity:.9}
 .review figcaption{font-weight:700;font-size:.9rem}
 .review-stars{color:#f5a623;letter-spacing:1px}
 @media (max-width:767.98px){.hero{min-height:0}.hero .inner{padding:5.2rem 0 1.6rem}.hero h1{font-size:1.2rem;margin-bottom:.5rem!important}.hero .lead{font-size:1rem}.price-pill{margin-top:.7rem;font-size:.95rem;padding:.4rem 1rem}.chips-bar{top:62px}.brand-text{font-size:.92rem}}
+
+.navbar.bg-primary{border-bottom-color:#c8102e}
+.navbar.bg-primary::after{content:"";position:absolute;left:0;right:0;bottom:-9px;height:12px;pointer-events:none;
+ background:radial-gradient(circle at 12px 6px,#ff4d5e 0 3.5px,transparent 4.5px) 0 0/72px 12px repeat-x,
+            radial-gradient(circle at 36px 6px,#ffd166 0 3.5px,transparent 4.5px) 0 0/72px 12px repeat-x,
+            radial-gradient(circle at 60px 6px,#3ddc84 0 3.5px,transparent 4.5px) 0 0/72px 12px repeat-x;
+ animation:xmas-twinkle 2.4s ease-in-out infinite alternate}
+@keyframes xmas-twinkle{from{opacity:.65;filter:brightness(.9)}to{opacity:1;filter:brightness(1.25)}}
+.xmas-ribbon{display:inline-flex;align-items:center;gap:.5rem;margin:.5rem 0 1rem;padding:.4rem 1rem;border-radius:50px;background:#c8102e;color:#fff;font-weight:600;font-size:.92rem;box-shadow:0 4px 14px rgba(200,16,46,.35)}
+.xmas-ribbon i{color:#ffd166}
+.xmas-strip{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.25rem .75rem;margin:1rem 0 .5rem;padding:.6rem 1rem;border-radius:.75rem;background:linear-gradient(90deg,#8e0c22,#c8102e 50%,#0f6b3a);color:#fff;font-size:.93rem;text-align:center}
+.xmas-strip a{color:#ffd166;font-weight:700;text-decoration:none}
+.xmas-strip i{color:#ffd166}
+.hero.xmas{overflow:hidden}
+.hero.xmas::after{content:"";position:absolute;left:0;right:0;bottom:0;height:70px;background:linear-gradient(0deg,rgba(255,255,255,.18),transparent);pointer-events:none}
+.snow{position:absolute;inset:0;z-index:1;pointer-events:none}
+.snow span{position:absolute;top:-12px;border-radius:50%;background:#fff;opacity:.85;animation:snow-fall linear infinite}
+@keyframes snow-fall{to{transform:translate3d(var(--drift),480px,0)}}
+#christmas{scroll-margin-top:70px;background:linear-gradient(180deg,#fff,#fdf3f4)}
+#christmas h2 i{color:#c8102e}
+#christmas .xmas-card{background:#fff;border:1px solid var(--line);border-top:4px solid #c8102e;border-radius:.85rem;padding:1.25rem;height:100%}
+#christmas .col-md-4:nth-child(2) .xmas-card{border-top-color:#0f6b3a}
+#christmas .col-md-4:nth-child(3) .xmas-card{border-top-color:#b8892e}
+#christmas .xmas-card i.big{font-size:1.6rem;color:#c8102e}
+#christmas .col-md-4:nth-child(2) i.big{color:#0f6b3a}
+#christmas .col-md-4:nth-child(3) i.big{color:#b8892e}
+@media (prefers-reduced-motion:reduce){.navbar.bg-primary::after{animation:none}.snow{display:none}}
 </style>
+  <script>
+(function () {
+  var end = new Date('2027-01-07T00:00:00+03:00');
+  if (new Date() >= end) {
+    document.documentElement.classList.add('xmas-over');
+    var st = document.createElement('style');
+    st.textContent = '.xmas-only{display:none!important}.navbar.bg-primary::after{display:none}.navbar.bg-primary{border-bottom-color:var(--gold)}';
+    document.head.appendChild(st);
+    return;
+  }
+  document.addEventListener('DOMContentLoaded', function () {
+    var hero = document.querySelector('.hero.xmas');
+    if (!hero || window.innerWidth < 768 || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    var box = document.createElement('div'); box.className = 'snow'; box.setAttribute('aria-hidden', 'true');
+    for (var i = 0; i < 40; i++) {
+      var f = document.createElement('span'), size = 2 + Math.random() * 4;
+      f.style.left = (Math.random() * 100) + '%';
+      f.style.width = f.style.height = size + 'px';
+      f.style.setProperty('--drift', (Math.random() * 60 - 30) + 'px');
+      f.style.animationDuration = (7 + Math.random() * 7) + 's';
+      f.style.animationDelay = (-Math.random() * 14) + 's';
+      box.appendChild(f);
+    }
+    hero.appendChild(box);
+  });
+})();
+</script>
   <link rel="preload" as="image" href="/images/hero.webp">
   <!-- Google Ads tag. A conversion is now recorded only when someone taps WhatsApp or Call. -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=AW-17287370504"></script>
@@ -311,8 +365,9 @@ footer .small-links a{display:inline-block;margin:0 .6rem .4rem 0;opacity:.9}
   </div>
 </nav>
 
-<header class="hero">
+<header class="hero xmas">
   <div class="container inner">
+    <div class="xmas-ribbon xmas-only"><i class="bi bi-stars"></i> Christmas &amp; New Year stays · book early <i class="bi bi-gift-fill"></i></div>
     <h1 class="fw-bold mb-3">Airbnb-Style Furnished Apartments in Kampala</h1>
     <p class="lead mb-0"><i class="bi bi-geo-alt"></i> Ntinda · Kisaasi · Kiwatule · Kulambiro</p>
     <span class="price-pill"><i class="bi bi-tag-fill"></i> From UGX 100,000 per night</span>
@@ -548,7 +603,17 @@ footer .small-links a{display:inline-block;margin:0 .6rem .4rem 0;opacity:.9}
   <p id="no-results" class="text-muted mt-3" hidden>No apartments match those filters. <a href="#" onclick="resetFilters();return false;">Show all apartments</a>.</p>
 </section>
 
-
+<section class="section xmas-only" id="christmas">
+  <div class="container">
+    <h2 class="fw-bold mb-1"><i class="bi bi-tree-fill"></i> Spending Christmas in Kampala?</h2>
+    <p class="lead-muted mb-4">Whether you are visiting family, coming home for the holidays or seeing in the New Year, we have a furnished home ready for you.</p>
+    <div class="row g-3">
+      <div class="col-md-4"><div class="xmas-card"><i class="bi bi-calendar-heart big"></i><h3 class="h5 mt-2">Book your dates early</h3><p class="mb-2">Send us your dates on WhatsApp and a local host will confirm which apartments are free over Christmas and New Year.</p><a href="https://wa.me/256704229100?text=Hello%2C%20I%20would%20like%20to%20book%20a%20furnished%20apartment%20for%20Christmas%20/%20New%20Year.%20My%20dates%20are%3A%20" target="_blank" rel="noopener" class="fw-bold"><i class="bi bi-whatsapp"></i> Check holiday availability</a></div></div>
+      <div class="col-md-4"><div class="xmas-card"><i class="bi bi-airplane big"></i><h3 class="h5 mt-2">Flying in for the holidays?</h3><p class="mb-2">We can meet you at Entebbe International Airport for UGX 180,000 per trip. Send your flight number when you book.</p><a href="/guides/entebbe-airport-to-ntinda/" class="fw-bold">Airport transfer guide <i class="bi bi-arrow-right"></i></a></div></div>
+      <div class="col-md-4"><div class="xmas-card"><i class="bi bi-people-fill big"></i><h3 class="h5 mt-2">Room for everyone</h3><p class="mb-2">Coming home with family or friends? Our 2-bedroom and 3-bedroom apartments give everyone space, with a full kitchen for the Christmas meal. From UGX 180,000 per night.</p><a href="#apartments" class="fw-bold">See apartments <i class="bi bi-arrow-right"></i></a></div></div>
+    </div>
+  </div>
+</section>
 
 <section class="section" id="reviews"><div class="container"><div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-3">
       <div><h2 class="fw-bold  mb-1">What Our Guests Say</h2>

@@ -275,7 +275,61 @@ footer .small-links a{display:inline-block;margin:0 .6rem .4rem 0;opacity:.9}
 .review figcaption{font-weight:700;font-size:.9rem}
 .review-stars{color:#f5a623;letter-spacing:1px}
 @media (max-width:767.98px){.hero{min-height:0}.hero .inner{padding:5.2rem 0 1.6rem}.hero h1{font-size:1.2rem;margin-bottom:.5rem!important}.hero .lead{font-size:1rem}.price-pill{margin-top:.7rem;font-size:.95rem;padding:.4rem 1rem}.chips-bar{top:62px}.brand-text{font-size:.92rem}}
+
+.navbar.bg-primary{border-bottom-color:#c8102e}
+.navbar.bg-primary::after{content:"";position:absolute;left:0;right:0;bottom:-9px;height:12px;pointer-events:none;
+ background:radial-gradient(circle at 12px 6px,#ff4d5e 0 3.5px,transparent 4.5px) 0 0/72px 12px repeat-x,
+            radial-gradient(circle at 36px 6px,#ffd166 0 3.5px,transparent 4.5px) 0 0/72px 12px repeat-x,
+            radial-gradient(circle at 60px 6px,#3ddc84 0 3.5px,transparent 4.5px) 0 0/72px 12px repeat-x;
+ animation:xmas-twinkle 2.4s ease-in-out infinite alternate}
+@keyframes xmas-twinkle{from{opacity:.65;filter:brightness(.9)}to{opacity:1;filter:brightness(1.25)}}
+.xmas-ribbon{display:inline-flex;align-items:center;gap:.5rem;margin:.5rem 0 1rem;padding:.4rem 1rem;border-radius:50px;background:#c8102e;color:#fff;font-weight:600;font-size:.92rem;box-shadow:0 4px 14px rgba(200,16,46,.35)}
+.xmas-ribbon i{color:#ffd166}
+.xmas-strip{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.25rem .75rem;margin:1rem 0 .5rem;padding:.6rem 1rem;border-radius:.75rem;background:linear-gradient(90deg,#8e0c22,#c8102e 50%,#0f6b3a);color:#fff;font-size:.93rem;text-align:center}
+.xmas-strip a{color:#ffd166;font-weight:700;text-decoration:none}
+.xmas-strip i{color:#ffd166}
+.hero.xmas{overflow:hidden}
+.hero.xmas::after{content:"";position:absolute;left:0;right:0;bottom:0;height:70px;background:linear-gradient(0deg,rgba(255,255,255,.18),transparent);pointer-events:none}
+.snow{position:absolute;inset:0;z-index:1;pointer-events:none}
+.snow span{position:absolute;top:-12px;border-radius:50%;background:#fff;opacity:.85;animation:snow-fall linear infinite}
+@keyframes snow-fall{to{transform:translate3d(var(--drift),480px,0)}}
+#christmas{scroll-margin-top:70px;background:linear-gradient(180deg,#fff,#fdf3f4)}
+#christmas h2 i{color:#c8102e}
+#christmas .xmas-card{background:#fff;border:1px solid var(--line);border-top:4px solid #c8102e;border-radius:.85rem;padding:1.25rem;height:100%}
+#christmas .col-md-4:nth-child(2) .xmas-card{border-top-color:#0f6b3a}
+#christmas .col-md-4:nth-child(3) .xmas-card{border-top-color:#b8892e}
+#christmas .xmas-card i.big{font-size:1.6rem;color:#c8102e}
+#christmas .col-md-4:nth-child(2) i.big{color:#0f6b3a}
+#christmas .col-md-4:nth-child(3) i.big{color:#b8892e}
+@media (prefers-reduced-motion:reduce){.navbar.bg-primary::after{animation:none}.snow{display:none}}
 </style>
+  <script>
+(function () {
+  var end = new Date('2027-01-07T00:00:00+03:00');
+  if (new Date() >= end) {
+    document.documentElement.classList.add('xmas-over');
+    var st = document.createElement('style');
+    st.textContent = '.xmas-only{display:none!important}.navbar.bg-primary::after{display:none}.navbar.bg-primary{border-bottom-color:var(--gold)}';
+    document.head.appendChild(st);
+    return;
+  }
+  document.addEventListener('DOMContentLoaded', function () {
+    var hero = document.querySelector('.hero.xmas');
+    if (!hero || window.innerWidth < 768 || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    var box = document.createElement('div'); box.className = 'snow'; box.setAttribute('aria-hidden', 'true');
+    for (var i = 0; i < 40; i++) {
+      var f = document.createElement('span'), size = 2 + Math.random() * 4;
+      f.style.left = (Math.random() * 100) + '%';
+      f.style.width = f.style.height = size + 'px';
+      f.style.setProperty('--drift', (Math.random() * 60 - 30) + 'px');
+      f.style.animationDuration = (7 + Math.random() * 7) + 's';
+      f.style.animationDelay = (-Math.random() * 14) + 's';
+      box.appendChild(f);
+    }
+    hero.appendChild(box);
+  });
+})();
+</script>
   
   <!-- Google Ads tag. A conversion is now recorded only when someone taps WhatsApp or Call. -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=AW-17287370504"></script>
@@ -315,7 +369,7 @@ footer .small-links a{display:inline-block;margin:0 .6rem .4rem 0;opacity:.9}
     </div>
   </div>
 </nav>
-<main class="container" style="padding-top:72px">
+<main class="container" style="padding-top:72px"><div class="xmas-strip xmas-only"><i class="bi bi-gift-fill"></i> <span>Christmas &amp; New Year stays in Kampala. Book your dates early.</span> <a href="https://wa.me/256704229100?text=Hello%2C%20I%20would%20like%20to%20book%20a%20furnished%20apartment%20for%20Christmas%20/%20New%20Year.%20My%20dates%20are%3A%20" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i> Check availability</a></div>
   <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> › Kiwatule</nav>
   <h1 class="fw-bold h2">Furnished Apartments in Kiwatule, Kampala</h1>
   <p class="lead-muted">Kiwatule is a residential neighbourhood right next to Ntinda and Najjera in north-east Kampala. It offers a calmer stay than central Kampala while keeping Ntinda&#x27;s shops, restaurants and services a short ride away.</p>

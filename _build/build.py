@@ -28,6 +28,12 @@ CALL_DISPLAY = "+256 778 663411"
 ADS_ID = "AW-17287370504"
 ADS_CONVERSION = "AW-17287370504/txkQCNKT0J8bEIiuobNA"
 TODAY = datetime.date.today().isoformat()
+
+# Christmas theme. Shown when the site is built on or before XMAS_UNTIL.
+# The decorations also hide themselves in visitors' browsers after that date,
+# but rebuild in January so the page titles go back to normal.
+XMAS_UNTIL = datetime.date(2027, 1, 6)
+XMAS = datetime.date.today() <= XMAS_UNTIL
 GOOGLE_PROFILE = "https://www.google.com/maps?cid=17499836862195176242"  # Google Business Profile
 BUSINESS_GEO = (0.3675737, 32.6198788)
 REVIEWS = json.load(open(os.path.join(ROOT, "data/reviews.json")))
@@ -265,6 +271,75 @@ footer .small-links a{display:inline-block;margin:0 .6rem .4rem 0;opacity:.9}
 @media (max-width:767.98px){.hero{min-height:0}.hero .inner{padding:5.2rem 0 1.6rem}.hero h1{font-size:1.2rem;margin-bottom:.5rem!important}.hero .lead{font-size:1rem}.price-pill{margin-top:.7rem;font-size:.95rem;padding:.4rem 1rem}.chips-bar{top:62px}.brand-text{font-size:.92rem}}
 """
 
+# ---- Christmas theme (see XMAS above) ----
+XMAS_CSS = """
+.navbar.bg-primary{border-bottom-color:#c8102e}
+.navbar.bg-primary::after{content:"";position:absolute;left:0;right:0;bottom:-9px;height:12px;pointer-events:none;
+ background:radial-gradient(circle at 12px 6px,#ff4d5e 0 3.5px,transparent 4.5px) 0 0/72px 12px repeat-x,
+            radial-gradient(circle at 36px 6px,#ffd166 0 3.5px,transparent 4.5px) 0 0/72px 12px repeat-x,
+            radial-gradient(circle at 60px 6px,#3ddc84 0 3.5px,transparent 4.5px) 0 0/72px 12px repeat-x;
+ animation:xmas-twinkle 2.4s ease-in-out infinite alternate}
+@keyframes xmas-twinkle{from{opacity:.65;filter:brightness(.9)}to{opacity:1;filter:brightness(1.25)}}
+.xmas-ribbon{display:inline-flex;align-items:center;gap:.5rem;margin:.5rem 0 1rem;padding:.4rem 1rem;border-radius:50px;background:#c8102e;color:#fff;font-weight:600;font-size:.92rem;box-shadow:0 4px 14px rgba(200,16,46,.35)}
+.xmas-ribbon i{color:#ffd166}
+.xmas-strip{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.25rem .75rem;margin:1rem 0 .5rem;padding:.6rem 1rem;border-radius:.75rem;background:linear-gradient(90deg,#8e0c22,#c8102e 50%,#0f6b3a);color:#fff;font-size:.93rem;text-align:center}
+.xmas-strip a{color:#ffd166;font-weight:700;text-decoration:none}
+.xmas-strip i{color:#ffd166}
+.hero.xmas{overflow:hidden}
+.hero.xmas::after{content:"";position:absolute;left:0;right:0;bottom:0;height:70px;background:linear-gradient(0deg,rgba(255,255,255,.18),transparent);pointer-events:none}
+.snow{position:absolute;inset:0;z-index:1;pointer-events:none}
+.snow span{position:absolute;top:-12px;border-radius:50%;background:#fff;opacity:.85;animation:snow-fall linear infinite}
+@keyframes snow-fall{to{transform:translate3d(var(--drift),480px,0)}}
+#christmas{scroll-margin-top:70px;background:linear-gradient(180deg,#fff,#fdf3f4)}
+#christmas h2 i{color:#c8102e}
+#christmas .xmas-card{background:#fff;border:1px solid var(--line);border-top:4px solid #c8102e;border-radius:.85rem;padding:1.25rem;height:100%}
+#christmas .col-md-4:nth-child(2) .xmas-card{border-top-color:#0f6b3a}
+#christmas .col-md-4:nth-child(3) .xmas-card{border-top-color:#b8892e}
+#christmas .xmas-card i.big{font-size:1.6rem;color:#c8102e}
+#christmas .col-md-4:nth-child(2) i.big{color:#0f6b3a}
+#christmas .col-md-4:nth-child(3) i.big{color:#b8892e}
+@media (prefers-reduced-motion:reduce){.navbar.bg-primary::after{animation:none}.snow{display:none}}
+"""
+
+# Hides the decorations in visitors' browsers once the season is over, and
+# adds light snow to the home page hero on larger screens only.
+XMAS_JS = """<script>
+(function () {
+  var end = new Date('""" + (XMAS_UNTIL + datetime.timedelta(days=1)).isoformat() + """T00:00:00+03:00');
+  if (new Date() >= end) {
+    document.documentElement.classList.add('xmas-over');
+    var st = document.createElement('style');
+    st.textContent = '.xmas-only{display:none!important}.navbar.bg-primary::after{display:none}.navbar.bg-primary{border-bottom-color:var(--gold)}';
+    document.head.appendChild(st);
+    return;
+  }
+  document.addEventListener('DOMContentLoaded', function () {
+    var hero = document.querySelector('.hero.xmas');
+    if (!hero || window.innerWidth < 768 || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    var box = document.createElement('div'); box.className = 'snow'; box.setAttribute('aria-hidden', 'true');
+    for (var i = 0; i < 40; i++) {
+      var f = document.createElement('span'), size = 2 + Math.random() * 4;
+      f.style.left = (Math.random() * 100) + '%';
+      f.style.width = f.style.height = size + 'px';
+      f.style.setProperty('--drift', (Math.random() * 60 - 30) + 'px');
+      f.style.animationDuration = (7 + Math.random() * 7) + 's';
+      f.style.animationDelay = (-Math.random() * 14) + 's';
+      box.appendChild(f);
+    }
+    hero.appendChild(box);
+  });
+})();
+</script>"""
+
+def xmas_strip():
+    """Small festive notice shown at the top of inner pages."""
+    if not XMAS:
+        return ""
+    msg = "Hello, I would like to book a furnished apartment for Christmas / New Year. My dates are: "
+    return (f'<div class="xmas-strip xmas-only"><i class="bi bi-gift-fill"></i> <span>Christmas &amp; New Year stays in Kampala. Book your dates early.</span> '
+            f'<a href="{wa_link(msg)}" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i> Check availability</a></div>')
+
+
 def esc(s):
     return html.escape(str(s), quote=True)
 
@@ -344,7 +419,8 @@ def head(title, description, canonical, image, schema, extra=""):
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-  <style>{CSS}</style>
+  <style>{CSS}{XMAS_CSS if XMAS else ""}</style>
+  {XMAS_JS if XMAS else ""}
   {extra}
   <!-- Google Ads tag. A conversion is now recorded only when someone taps WhatsApp or Call. -->
   <script async src="https://www.googletagmanager.com/gtag/js?id={ADS_ID}"></script>
@@ -522,6 +598,26 @@ VIEWER = """<dialog class="viewer" id="viewer"><img id="viewer-img" alt=""><div 
 
 # ---------------------------------------------------------------- pages
 
+def xmas_section(apts, by_type):
+    msg = "Hello, I would like to book a furnished apartment for Christmas / New Year. My dates are: "
+    big = [t for t in ("Two bedroom apartment", "Three bedroom apartment") if t in by_type]
+    if big:
+        fam = (f"Coming home with family or friends? Our {' and '.join(TYPE_SHORT[t].lower() for t in big)} apartments "
+               f"give everyone space, with a full kitchen for the Christmas meal. From {ugx(min(min(by_type[t]) for t in big))} per night.")
+    else:
+        fam = "Every apartment has a fully equipped kitchen, so you can cook your own Christmas meal."
+    return f"""<section class="section xmas-only" id="christmas">
+  <div class="container">
+    <h2 class="fw-bold mb-1"><i class="bi bi-tree-fill"></i> Spending Christmas in Kampala?</h2>
+    <p class="lead-muted mb-4">Whether you are visiting family, coming home for the holidays or seeing in the New Year, we have a furnished home ready for you.</p>
+    <div class="row g-3">
+      <div class="col-md-4"><div class="xmas-card"><i class="bi bi-calendar-heart big"></i><h3 class="h5 mt-2">Book your dates early</h3><p class="mb-2">Send us your dates on WhatsApp and a local host will confirm which apartments are free over Christmas and New Year.</p><a href="{wa_link(msg)}" target="_blank" rel="noopener" class="fw-bold"><i class="bi bi-whatsapp"></i> Check holiday availability</a></div></div>
+      <div class="col-md-4"><div class="xmas-card"><i class="bi bi-airplane big"></i><h3 class="h5 mt-2">Flying in for the holidays?</h3><p class="mb-2">We can meet you at Entebbe International Airport for {ugx(PICKUP_PRICE)} per trip. Send your flight number when you book.</p><a href="/guides/entebbe-airport-to-ntinda/" class="fw-bold">Airport transfer guide <i class="bi bi-arrow-right"></i></a></div></div>
+      <div class="col-md-4"><div class="xmas-card"><i class="bi bi-people-fill big"></i><h3 class="h5 mt-2">Room for everyone</h3><p class="mb-2">{fam}</p><a href="#apartments" class="fw-bold">See apartments <i class="bi bi-arrow-right"></i></a></div></div>
+    </div>
+  </div>
+</section>"""
+
 def build_index(apts, counts):
     min_price = min(a['price'] for a in apts)
     by_type = {}
@@ -549,6 +645,10 @@ def build_index(apts, counts):
     title = f"Airbnb-Style Apartments in Kampala | From UGX {min_price:,}/Night"
     desc = (f"Fully furnished apartments in Ntinda, Kisaasi, Kiwatule and Kulambiro, Kampala, from {ugx(min_price)} per night. "
             f"{WEEKLY_OFF}% off weekly and {MONTHLY_OFF}% off monthly stays. Book directly with local hosts on WhatsApp.")
+    if XMAS:
+        title = f"Airbnb Kampala: Christmas & New Year Stays from UGX {min_price:,}"
+        desc = (f"Spending Christmas or New Year in Kampala? Furnished apartments in Ntinda, Kisaasi, Kiwatule and Kulambiro "
+                f"from {ugx(min_price)} per night. Book direct with local hosts on WhatsApp, no platform fees.")
     locs = "".join(f'<option value="{esc(k)}">{esc(k)}</option>' for k in AREAS if counts.get(k))
     kinds_present = [TYPES[t]['short'].lower().replace('-bedroom', '') for t in TYPES if t in by_type and t != 'Studio apartment']
     hero_kinds = "Studios, " + (", ".join(k + "-" for k in kinds_present[:-1]) + " and " + kinds_present[-1] + "-bedroom apartments" if len(kinds_present) > 1 else kinds_present[0] + "-bedroom apartments")
@@ -579,8 +679,9 @@ def build_index(apts, counts):
                 extra='<link rel="preload" as="image" href="/images/hero.webp">')
     page += navbar()
     page += f"""
-<header class="hero">
+<header class="hero{' xmas' if XMAS else ''}">
   <div class="container inner">
+    {'<div class="xmas-ribbon xmas-only"><i class="bi bi-stars"></i> Christmas &amp; New Year stays · book early <i class="bi bi-gift-fill"></i></div>' if XMAS else ''}
     <h1 class="fw-bold mb-3">Airbnb-Style Furnished Apartments in Kampala</h1>
     <p class="lead mb-0"><i class="bi bi-geo-alt"></i> Ntinda · Kisaasi · Kiwatule · Kulambiro</p>
     <span class="price-pill"><i class="bi bi-tag-fill"></i> From {ugx(min_price)} per night</span>
@@ -605,7 +706,7 @@ def build_index(apts, counts):
   <p id="no-results" class="text-muted mt-3" hidden>No apartments match those filters. <a href="#" onclick="resetFilters();return false;">Show all apartments</a>.</p>
 </section>
 
-
+{xmas_section(apts, by_type) if XMAS else ''}
 
 {reviews_block()}
 
@@ -728,7 +829,7 @@ def build_apartment(a, idx, apts, counts):
 
     page = head(title, desc, url, full(a['gallery'][0]), schema)
     page += navbar()
-    page += f"""<main class="container" style="padding-top:72px">
+    page += f"""<main class="container" style="padding-top:72px">{xmas_strip()}
   <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/{area['slug']}/">{a['location']}</a> › {esc(a['name'])}</nav>
   <div class="row g-4">
     <div class="col-lg-8">
@@ -842,7 +943,7 @@ def build_group(gkey, apts, counts):
     others = [o for o in apts if o['location'] == first['location'] and not o.get('group')][:3]
     page = head(title, desc, url, full(first['gallery'][0]), schema)
     page += navbar()
-    page += f"""<main class="container" style="padding-top:72px">
+    page += f"""<main class="container" style="padding-top:72px">{xmas_strip()}
   <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/{area['slug']}/">{first['location']}</a> › {g['title']}</nav>
   <div class="row g-4">
     <div class="col-lg-8">
@@ -939,7 +1040,7 @@ def build_area(name, area, apts, counts):
     msg = f"Hello, I'm looking for a furnished apartment in {name}. My dates are: "
     page = head(title, desc, url, full(here[0]['image']), schema)
     page += navbar()
-    page += f"""<main class="container" style="padding-top:72px">
+    page += f"""<main class="container" style="padding-top:72px">{xmas_strip()}
   <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> › {name}</nav>
   <h1 class="fw-bold h2">Furnished Apartments in {name}, Kampala</h1>
   <p class="lead-muted">{esc(area['intro'])}</p>
@@ -1002,7 +1103,7 @@ def build_guide(g, apts, counts):
     others = "".join(f'<li><a href="/guides/{o["slug"]}/">{esc(o["title"])}</a></li>' for o in GUIDES if o['slug'] != g['slug'])
     page = head(g['seo_title'], g['description'], url, image, schema)
     page += navbar()
-    page += f"""<main class="container" style="padding-top:72px">
+    page += f"""<main class="container" style="padding-top:72px">{xmas_strip()}
   <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/guides/">Guides</a> › {esc(g['title'])}</nav>
   <div class="row g-4">
     <div class="col-lg-8">
@@ -1042,7 +1143,7 @@ def build_guides_index(apts, counts):
                 "Practical guides for visitors to Kampala: getting from Entebbe Airport, choosing a neighbourhood and planning your stay.",
                 url, "/images/hero.webp", schema)
     page += navbar()
-    page += f"""<main class="container" style="padding-top:72px">
+    page += f"""<main class="container" style="padding-top:72px">{xmas_strip()}
   <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> › Guides</nav>
   <h1 class="fw-bold h2">Kampala Travel Guides</h1>
   <p class="lead-muted mb-4">Practical tips from our local hosts to help you plan your stay in Kampala.</p>
