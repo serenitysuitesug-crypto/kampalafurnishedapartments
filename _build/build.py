@@ -17,6 +17,7 @@ from PIL import Image
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from guides import GUIDES
+from blog import POSTS
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://kampalafurnishedapartments.com"
@@ -459,6 +460,7 @@ def navbar():
           <ul class="dropdown-menu">{area_links}</ul>
         </li>
         <li class="nav-item"><a class="nav-link" href="/guides/">Guides</a></li>
+        <li class="nav-item"><a class="nav-link" href="/blog/">Blog</a></li>
         <li class="nav-item"><a class="nav-link" href="/#faq">FAQ</a></li>
         <li class="nav-item ms-lg-2"><a class="btn btn-success btn-sm px-3" href="{wa_link('Hello, I would like to check availability for a furnished apartment in Kampala.')}" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i> Book on WhatsApp</a></li>
       </ul>
@@ -484,6 +486,7 @@ def footer(counts, wa_msg="Hello, I would like to check availability for a furni
         {area_links}
         <div class="fw-bold mb-2 mt-3">Travel guides</div>
         {"".join(f'<a href="/guides/{g["slug"]}/">{esc(g["title"])}</a>' for g in GUIDES)}
+        <a href="/blog/">Blog</a>
       </div>
       <div class="col-md-3">
         <div class="fw-bold mb-2">Contact</div>
@@ -731,9 +734,10 @@ def build_index(apts, counts):
 
 <section class="section bg-white" id="guides">
   <div class="container">
-    <h2 class="fw-bold mb-1">Kampala Travel Guides</h2>
-    <p class="lead-muted mb-3">Practical tips to help you plan your stay.</p>
-    <div class="row g-3">{guide_cards()}</div>
+    <h2 class="fw-bold mb-1">Kampala Guides &amp; Blog</h2>
+    <p class="lead-muted mb-3">Practical tips and local news to help you plan your stay.</p>
+    <div class="row g-3">{post_cards(limit=2)}{guide_cards()}</div>
+    <p class="mt-3 mb-0"><a href="/blog/" class="fw-bold">Read our blog <i class="bi bi-arrow-right"></i></a></p>
   </div>
 </section>
 
@@ -1064,6 +1068,38 @@ def build_area(name, area, apts, counts):
     page += "</body>\n</html>\n"
     return page
 
+def post_cards(limit=None):
+    posts = sorted(POSTS, key=lambda p: p['date'], reverse=True)[:limit]
+    return "".join(f"""<div class="col-md-6"><a class="guide-card" href="/blog/{p['slug']}/"><i class="bi {p['icon']}"></i>
+      <div><div class="small text-muted mb-1">{datetime.date.fromisoformat(p['date']).strftime('%-d %B %Y')}</div><h3 class="h6 fw-bold mb-1">{esc(p['title'])}</h3><p>{esc(p['summary'])}</p></div></a></div>""" for p in posts)
+
+def build_blog_index(apts, counts):
+    url = f"{SITE}/blog/"
+    posts = sorted(POSTS, key=lambda p: p['date'], reverse=True)
+    schema = {"@context": "https://schema.org", "@graph": [
+        {"@type": "Blog", "name": "Kampala Furnished Apartments Blog", "url": url,
+         "publisher": {"@id": f"{SITE}/#business"},
+         "blogPost": [{"@type": "BlogPosting", "headline": p['title'], "url": f"{SITE}/blog/{p['slug']}/",
+                       "datePublished": p['date']} for p in posts]},
+        breadcrumbs([("Home", SITE + "/"), ("Blog", url)]),
+    ]}
+    page = head("Blog: Living and Staying in Kampala | Furnished Apartments Uganda",
+                "News, seasonal tips and local know-how from our Kampala hosts: what's on in the city, getting around and making the most of your stay.",
+                url, "/images/hero.webp", schema)
+    page += navbar()
+    page += f"""<main class="container" style="padding-top:72px">{xmas_strip()}
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> › Blog</nav>
+  <h1 class="fw-bold h2">Our Blog</h1>
+  <p class="lead-muted mb-4">Seasonal tips, what's on in Kampala and local know-how from our hosts.</p>
+  <div class="row g-3">{post_cards()}</div>
+  <h2 class="h4 fw-bold mt-5 mb-3">Travel guides</h2>
+  <div class="row g-3">{guide_cards()}</div>
+</main>
+"""
+    page += footer(counts)
+    page += "</body>\n</html>\n"
+    return page
+
 def guide_cards():
     return "".join(f"""<div class="col-md-6"><a class="guide-card" href="/guides/{g['slug']}/"><i class="bi {g['icon']}"></i>
       <div><h3 class="h6 fw-bold mb-1">{esc(g['title'])}</h3><p>{esc(g['summary'])}</p></div></a></div>""" for g in GUIDES)
@@ -1081,8 +1117,16 @@ def fill_guide(text, apts, counts):
         text = text.replace("{" + k + "}", v)
     return text
 
-def build_guide(g, apts, counts):
-    url = f"{SITE}/guides/{g['slug']}/"
+SECTIONS = {
+    "guides": {"label": "Guides", "items": lambda: GUIDES, "more": "More guides", "date_word": "Updated",
+               "wa": "Hello, I read your guide and would like to check availability."},
+    "blog": {"label": "Blog", "items": lambda: POSTS, "more": "More from the blog", "date_word": "Published",
+             "wa": "Hello, I read your blog and would like to check availability."},
+}
+
+def build_guide(g, apts, counts, section="guides"):
+    sec = SECTIONS[section]
+    url = f"{SITE}/{section}/{g['slug']}/"
     body = fill_guide(g['body'], apts, counts)
     faqs = [(q, fill_guide(a, apts, counts)) for q, a in g['faqs']]
     if g.get('area'):
@@ -1092,35 +1136,37 @@ def build_guide(g, apts, counts):
     image = full(picks[0]['image']) if picks else "/images/hero.webp"
     schema = {"@context": "https://schema.org", "@graph": [
         {"@type": "Article", "headline": g['title'], "description": g['description'], "url": url,
-         "image": SITE + image, "datePublished": g['updated'], "dateModified": g['updated'],
+         "image": SITE + image, "datePublished": g.get('date', g['updated']), "dateModified": g['updated'],
          "author": {"@type": "Organization", "name": BRAND, "url": SITE + "/"},
          "publisher": {"@id": f"{SITE}/#business"}, "mainEntityOfPage": url},
         {**business_schema(apts)},
-        breadcrumbs([("Home", SITE + "/"), ("Guides", f"{SITE}/guides/"), (g['title'], url)]),
+        breadcrumbs([("Home", SITE + "/"), (sec['label'], f"{SITE}/{section}/"), (g['title'], url)]),
         faq_schema(faqs),
     ]}
     side = "\n".join(card(a) .replace('col-sm-6 col-lg-4 col-xl-3 mb-4', 'mb-3') for a in picks)
-    others = "".join(f'<li><a href="/guides/{o["slug"]}/">{esc(o["title"])}</a></li>' for o in GUIDES if o['slug'] != g['slug'])
+    others = "".join(f'<li><a href="/{section}/{o["slug"]}/">{esc(o["title"])}</a></li>' for o in sec['items']() if o['slug'] != g['slug'])
+    if section == "blog":
+        others += "".join(f'<li><a href="/guides/{o["slug"]}/">{esc(o["title"])}</a></li>' for o in GUIDES)
     page = head(g['seo_title'], g['description'], url, image, schema)
     page += navbar()
     page += f"""<main class="container" style="padding-top:72px">{xmas_strip()}
-  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/guides/">Guides</a> › {esc(g['title'])}</nav>
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/{section}/">{sec['label']}</a> › {esc(g['title'])}</nav>
   <div class="row g-4">
     <div class="col-lg-8">
       <article class="article">
         <h1 class="fw-bold h2 mb-1">{esc(g['title'])}</h1>
-        <p class="small text-muted mb-3">Updated {datetime.date.fromisoformat(g['updated']).strftime('%-d %B %Y')} · {BRAND}</p>
+        <p class="small text-muted mb-3">{sec['date_word']} {datetime.date.fromisoformat(g.get('date', g['updated'])).strftime('%-d %B %Y')} · {BRAND}</p>
         {body}
         <h2>Frequently asked questions</h2>
         <div class="faq">{faq_html(faqs)}</div>
       </article>
-      {f'<div class="info-card mt-4"><h2 class="h5">More guides</h2><ul class="mb-0">{others}</ul></div>' if others else ''}
+      {f'<div class="info-card mt-4"><h2 class="h5">{"Keep reading" if section == "blog" else sec["more"]}</h2><ul class="mb-0">{others}</ul></div>' if others else ''}
     </div>
     <aside class="col-lg-4">
       <div class="info-card">
         <h2 class="h5 fw-bold">Need a place to stay?</h2>
         <p class="mb-3">Fully furnished apartments from {ugx(min(a['price'] for a in apts))} per night. {WEEKLY_OFF}% off weekly, {MONTHLY_OFF}% off monthly.</p>
-        <a href="{wa_link('Hello, I read your guide and would like to check availability.')}" target="_blank" rel="noopener" class="btn btn-success w-100 mb-2"><i class="bi bi-whatsapp"></i> Ask on WhatsApp</a>
+        <a href="{wa_link(sec['wa'])}" target="_blank" rel="noopener" class="btn btn-success w-100 mb-2"><i class="bi bi-whatsapp"></i> Ask on WhatsApp</a>
         <a href="/#apartments" class="btn btn-outline-primary w-100">See all apartments</a>
       </div>
       {side}
@@ -1160,6 +1206,7 @@ def build_sitemap(apts, counts):
     urls += [(SITE + apt_slug(a), "0.8") for a in apts if not a.get('group')]
     urls += [(SITE + group_url(gk), "0.85") for gk in GROUPS if any(a.get('group') == gk for a in apts)]
     urls += [(f"{SITE}/guides/", "0.6")] + [(f"{SITE}/guides/{g['slug']}/", "0.7") for g in GUIDES]
+    urls += [(f"{SITE}/blog/", "0.6")] + [(f"{SITE}/blog/{p['slug']}/", "0.7") for p in POSTS]
     body = "".join(f"  <url>\n    <loc>{u}</loc>\n    <lastmod>{TODAY}</lastmod>\n    <priority>{p}</priority>\n  </url>\n" for u, p in urls)
     return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{body}</urlset>\n'
 
@@ -1194,6 +1241,9 @@ def main():
     write("guides/index.html", build_guides_index(apts, counts))
     for g in GUIDES:
         write(f"guides/{g['slug']}/index.html", build_guide(g, apts, counts))
+    write("blog/index.html", build_blog_index(apts, counts))
+    for p in POSTS:
+        write(f"blog/{p['slug']}/index.html", build_guide(p, apts, counts, section="blog"))
     write("sitemap.xml", build_sitemap(apts, counts))
     write("robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n")
     print(f"Built home page, {len(apts)} apartment pages, {sum(1 for k in AREAS if counts.get(k))} area pages, sitemap and robots.txt")
